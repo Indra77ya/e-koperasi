@@ -146,6 +146,37 @@
         </div>
     </div>
 </div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    Daftar Pinjaman Sudah Lunas
+                    <span class="badge badge-success ml-2">{{ $countLunas }}</span>
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered" id="paid-loans-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Kode</th>
+                                <th>Peminjam</th>
+                                <th>Alamat</th>
+                                <th>Area/Desa</th>
+                                <th>Status Pinjaman</th>
+                                <th>Kolektabilitas</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('js')
@@ -215,6 +246,30 @@
                 url += "?kolektabilitas=" + status;
             }
             window.open(url, '_blank');
+        });
+
+        $('#paid-loans-table').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: {
+                url: "{{ route('collections.data') }}",
+                data: function (d) {
+                    d.lunas_only = 1;
+                }
+            },
+            columns: [
+                { data: 'kode_pinjaman', name: 'kode_pinjaman' },
+                { data: 'borrower', name: 'borrower', orderable: false, searchable: false },
+                { data: 'address', name: 'address', orderable: false, searchable: false },
+                { data: 'area', name: 'area' },
+                { data: 'status', name: 'status' },
+                { data: 'kolektabilitas', name: 'kolektabilitas' },
+                { data: 'action', name: 'action', orderable: false, searchable: false }
+            ],
+            language: {
+                search: "Search:",
+                lengthMenu: "Show _MENU_ entries",
+            }
         });
 
         $('.card-status-link').click(function() {
